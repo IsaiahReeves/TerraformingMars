@@ -1,0 +1,349 @@
+:root {
+  --panel-bg: rgb(40, 65, 70);
+  --accent: #ffd24a;
+  --text: #eee;
+  --muted: #8a8a8a;
+}
+
+/* Reset-ish */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #121212;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  margin-left: 240px;           /* start where the resource column ends */
+  padding: 18px 150px;          /* symmetric, leaves room for the right-hand menu buttons */
+  text-align: center;
+  background: linear-gradient(90deg, #0f1720, #131a1f);
+  border-bottom: 1px solid #222;
+  position: relative;
+  z-index: 10;                  /* always above the planet */
+}
+
+/* Starfield (stars are generated in main.js) */
+#starfield {
+  position: fixed;
+  inset: 0;
+  z-index: -1;                  /* behind everything */
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #0d1118 0%, #05070a 100%);
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: var(--base-opacity, 0.8); }
+  50%      { opacity: 0.15; }
+}
+
+h1 { margin: 0; font-size: 28px; }
+h2 { margin: 6px 0 0 0; font-weight: normal; color: var(--accent); }
+
+/* Left resource panel */
+.resourcepanel {
+  background-color: var(--panel-bg);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 100%;
+  padding: 12px;
+  overflow-y: auto;
+  border-right: 1px solid #222;
+  z-index: 20;                  /* always above the header and planet */
+}
+
+.panel-title {
+  margin: 6px 0 10px 0;
+  font-size: 18px;
+  color: var(--accent);
+  text-align: left;
+}
+
+/* Each resource row */
+.resource {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(0,0,0,0.4);
+}
+
+.resource p {
+  margin: 0;
+  font-weight: bold;
+}
+
+/* Main content area */
+main {
+  margin-left: 260px;
+  margin-right: 260px;
+  padding: 28px;
+}
+
+.center-panel {
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.instructions {
+  color: #fff;
+  margin-bottom: 18px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.8);
+  font-weight: bold;
+  position: relative;
+  z-index: 10;
+}
+
+/* Bot counts row */
+.stats-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  color: #fff;
+  margin-top: 12px;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.8);
+  font-weight: bold;
+  position: relative;
+  z-index: 10;
+}
+
+/* Slide-out panels on right: collapsed by default */
+.buypanel,
+.milestonespanel,
+.devpanel {
+  height: 100%;
+  width: 0;                 /* fully collapsed */
+  position: fixed;
+  top: 0;
+  right: 0;
+  overflow-x: hidden;       /* hide everything when closed */
+  background-color: var(--panel-bg);
+  transition: width 0.35s ease;
+  padding: 0;               /* remove padding when closed */
+  border-left: 1px solid #222;
+  z-index: 100;             /* behind open buttons when closed */
+}
+
+/* When open we set explicit width in JS and raise z-index there */
+.buypanel.open,
+.milestonespanel.open,
+.devpanel.open {
+  padding: 24px 18px;
+}
+
+/* Close button (inside panels) */
+.closebtn {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  background: transparent;
+  color: #111;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* Bot entry style */
+.bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 6px;
+  border-bottom: 1px solid rgba(0,0,0,0.4);
+}
+
+.bot p { margin: 0; font-weight: 700; color: #fff; }
+.bot button { flex: 1 1 auto; }
+
+/* Production label in the buy menu */
+.bot p.bot-rate {
+  flex-shrink: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: right;
+}
+.bot p.bot-rate small { font-weight: normal; color: #cfd8da; }
+
+/* Milestone entry */
+.milestone {
+  padding: 12px;
+  border-bottom: 1px solid rgba(0,0,0,0.35);
+  text-align: left;
+}
+
+.milestone h4 { margin: 0 0 6px 0; color: var(--accent); }
+.m-desc { margin: 0 0 8px 0; color: #ddd; font-size: 14px; }
+.cost-list { margin: 6px 0 10px 18px; color: #eee; }
+
+/* Locked look */
+.milestone.locked {
+  opacity: 0.45;
+  filter: grayscale(20%);
+}
+
+.milestone .milestone-btn {
+  margin-top: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* Stack the open buttons in the top-right corner (always clickable) */
+.openbtn {
+  position: fixed;
+  right: 8px;
+  z-index: 300; /* above closed panels */
+  background: #0b0b0b;
+  color: var(--text);
+  border: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Buy button top, Milestones below it */
+#buyMenuOpen { top: 10px; }
+#milestonesOpen { top: 64px; }
+
+/* Standard button appearance */
+button {
+  background: #111;
+  color: var(--text);
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px 12px;
+}
+
+/* Disabled button */
+button[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  header { padding: 12px 140px; margin-left: 240px; }
+  main { margin-left: 240px; margin-right: 240px; padding: 12px; }
+}
+
+/* Planet visual container — fixed behind all UI, never overlaps text */
+#planet-container {
+  position: fixed;
+  top: calc(50% + 55px);        /* pushed down so it clears the header */
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  width: min(480px, 65vh);      /* shrinks on short windows so it never hits the header */
+  height: min(480px, 65vh);
+  border-radius: 50%;           /* circular clip boundary */
+  overflow: hidden;             /* hard-clips the image to the circle */
+  z-index: 0;                   /* behind everything */
+  opacity: 0.9;
+}
+
+/* Planet image itself — sized larger than container so Mars fills the circle */
+#planet {
+  width: 130%;                  /* zoom in past the black border in the photo */
+  height: 130%;
+  margin: -15%;                 /* re-center after zooming */
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 1;
+  transition: opacity 1s ease;
+  animation: planet-rotate 180s linear infinite;
+  will-change: transform, opacity;
+}
+
+/* Rotation keyframes (180s per rotation) */
+@keyframes planet-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Fade-out state — applied to the image so container clip still works */
+#planet.fade-out {
+  opacity: 0 !important;
+}
+
+/* Fade-in state */
+#planet.fade-in {
+  opacity: 1;
+}
+
+/* Main no longer needs relative positioning since planet is fixed */
+main {
+  min-height: calc(100vh - 120px);
+  position: static;
+}
+
+/* "Welcome back" toast */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(11, 11, 11, 0.9);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  padding: 12px 18px;
+  border-radius: 8px;
+  z-index: 500;
+  transition: opacity 1s ease;
+}
+.toast.hide { opacity: 0; }
+
+/* Dev Tools menu (shown with ?dev in the URL) */
+#devOpen { top: 118px; }
+
+.dev-action {
+  padding: 10px 6px;
+  border-bottom: 1px solid rgba(0,0,0,0.4);
+}
+.dev-action button { cursor: pointer; }
+.dev-action p {
+  margin: 6px 0 0 0;
+  font-size: 13px;
+  color: #cfd8da;
+}
+
+/* Victory screen */
+.victory-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
+}
+.victory-box {
+  max-width: 460px;
+  margin: 20px;
+  padding: 28px 32px;
+  text-align: center;
+  background: var(--panel-bg);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 0 40px rgba(255, 210, 74, 0.25);
+}
+.victory-box h2 { margin: 0 0 12px 0; color: var(--accent); font-size: 28px; }
+.victory-box p { margin: 0 0 12px 0; line-height: 1.4; }
+.victory-stats { color: #cfd8da; }
+.victory-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 18px; }
+.victory-buttons button { cursor: pointer; padding: 10px 18px; font-weight: bold; }

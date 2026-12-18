@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terraform Mars</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>Terraform Mars</h1>
+    <h2 id="stage-label">Stage 0 / 6 - Not started</h2>
+  </header>
+
+  <!-- Left: Resource Tracker -->
+  <aside id="ResourceTrackerPanel" class="resourcepanel">
+    <h3 class="panel-title">Resources</h3>
+
+    <div class="resource">
+      <button id="mineIron-btn">Mine Iron</button>
+      <p>Iron: <span id="iron-count">0</span></p>
+    </div>
+
+    <div class="resource">
+      <button id="mineTitanium-btn" disabled>Mine Titanium</button>
+      <p>Titanium: <span id="titanium-count">0</span></p>
+    </div>
+
+    <div class="resource">
+      <button id="mineCopper-btn" disabled>Mine Copper</button>
+      <p>Copper: <span id="copper-count">0</span></p>
+    </div>
+
+    <div class="resource">
+      <button id="mineHydrogen-btn" disabled>Mine Hydrogen</button>
+      <p>Hydrogen: <span id="hydrogen-count">0</span></p>
+    </div>
+
+    <div class="resource">
+      <button id="mineSilicon-btn" disabled>Mine Silicon</button>
+      <p>Silicon: <span id="silicon-count">0</span></p>
+    </div>
+
+    <div class="resource">
+      <button id="mineWater-btn" disabled>Mine Water / Ice</button>
+      <p>Water/Ice: <span id="water-count">0</span></p>
+    </div>
+
+    <div class="resource">
+      <button id="mineNitrogen-btn" disabled>Mine Nitrogen</button>
+      <p>Nitrogen: <span id="nitrogen-count">0</span></p>
+    </div>
+
+  </aside>
+
+    <!-- Main game area -->
+    <main>
+      <section class="center-panel">
+        <!-- Planet container (visual) -->
+        <div id="planet-container" aria-hidden="true">
+          <img id="planet" src="images/mars0.png" alt="Terraforming planet visualization">
+        </div>
+  
+        <p class="instructions">
+          Use manual mining to collect early resources, buy bots to automate collection,
+          then save up for major Milestones to advance Terraform Stages.
+        </p>
+  
+        <div class="stats-row">
+          <div>Iron Bots: <span id="ironBot-count">0</span></div>
+          <div>Titanium Bots: <span id="titaniumBot-count">0</span></div>
+          <div>Copper Bots: <span id="copperBot-count">0</span></div>
+          <div>Hydrogen Bots: <span id="hydrogenBot-count">0</span></div>
+          <div>Silicon Bots: <span id="siliconBot-count">0</span></div>
+          <div>Water Bots: <span id="waterBot-count">0</span></div>
+          <div>Nitrogen Bots: <span id="nitrogenBot-count">0</span></div>
+        </div>
+      </section>
+    </main>
+  
+
+  <!-- Right: Buy Menu slide-out -->
+  <div id="BotStructureTrackerPanel" class="buypanel">
+    <button class="closebtn" onclick="closeBuyMenu()">✕</button>
+    <h3 class="panel-title">Buy Bots</h3>
+
+    <div class="bot">
+      <button id="buyIronBot-btn">Buy Iron Miner Bot (Cost: 10 Iron)</button>
+      <p class="bot-rate">Producing: <span id="ironBot-rate">0</span>/sec<br><small>(<span id="ironBot-each">0</span> per bot)</small></p>
+    </div>
+
+    <div class="bot">
+      <button id="buyTitaniumBot-btn" disabled>Buy Titanium Miner Bot (Cost: 50 Iron + 5 Titanium)</button>
+      <p class="bot-rate">Producing: <span id="titaniumBot-rate">0</span>/sec<br><small>(<span id="titaniumBot-each">0</span> per bot)</small></p>
+    </div>
+
+    <div class="bot">
+      <button id="buyCopperBot-btn" disabled>Buy Copper Miner Bot (Cost: 100 Titanium + 10 Copper)</button>
+      <p class="bot-rate">Producing: <span id="copperBot-rate">0</span>/sec<br><small>(<span id="copperBot-each">0</span> per bot)</small></p>
+    </div>
+
+    <div class="bot">
+      <button id="buyHydrogenBot-btn" disabled>Buy Hydrogen Miner Bot (Cost: 250 Copper + 25 Hydrogen)</button>
+      <p class="bot-rate">Producing: <span id="hydrogenBot-rate">0</span>/sec<br><small>(<span id="hydrogenBot-each">0</span> per bot)</small></p>
+    </div>
+
+    <div class="bot">
+      <button id="buySiliconBot-btn" disabled>Buy Silicon Miner Bot (Cost: 500 Hydrogen + 50 Silicon)</button>
+      <p class="bot-rate">Producing: <span id="siliconBot-rate">0</span>/sec<br><small>(<span id="siliconBot-each">0</span> per bot)</small></p>
+    </div>
+
+    <div class="bot">
+      <button id="buyWaterBot-btn" disabled>Buy Water/Ice Miner Bot (Cost: 1000 Silicon + 100 Water/Ice)</button>
+      <p class="bot-rate">Producing: <span id="waterBot-rate">0</span>/sec<br><small>(<span id="waterBot-each">0</span> per bot)</small></p>
+    </div>
+
+    <div class="bot">
+      <button id="buyNitrogenBot-btn" disabled>Buy Nitrogen Miner Bot (Cost: 2000 Water/Ice + 250 Nitrogen)</button>
+      <p class="bot-rate">Producing: <span id="nitrogenBot-rate">0</span>/sec<br><small>(<span id="nitrogenBot-each">0</span> per bot)</small></p>
+    </div>
+  </div>
+
+  <button id="buyMenuOpen" class="openbtn" onclick="openBuyMenu()">$ Buy Menu</button>
+
+  <!-- Right: Milestones Menu slide-out (separate) -->
+  <div id="MilestonesPanel" class="milestonespanel">
+    <button class="closebtn" onclick="closeMilestones()">✕</button>
+    <h3 class="panel-title">Milestones</h3>
+
+    <div id="milestone-0" class="milestone">
+      <h4>1. Temperature Regulation Facility</h4>
+      <p class="m-desc">Stabilize global surface temperature.</p>
+      <ul class="cost-list">
+        <li>Iron: <span class="cost-iron">5,000</span></li>
+        <li>Titanium: <span class="cost-titanium">1,000</span></li>
+        <li>Copper: <span class="cost-copper">500</span></li>
+      </ul>
+      <button class="milestone-btn" data-index="0">Purchase</button>
+    </div>
+
+    <div id="milestone-1" class="milestone locked" title="Requires: Temperature Regulation Facility">
+      <h4>2. Atmospheric Mixer & Pressurizer</h4>
+      <p class="m-desc">Remix gases and increase pressure for thicker atmosphere.</p>
+      <ul class="cost-list">
+        <li>Iron: <span class="cost-iron">25,000</span></li>
+        <li>Titanium: <span class="cost-titanium">5,000</span></li>
+        <li>Copper: <span class="cost-copper">3,000</span></li>
+        <li>Hydrogen: <span class="cost-hydrogen">1,000</span></li>
+      </ul>
+      <button class="milestone-btn" data-index="1" disabled>Purchase</button>
+    </div>
+
+    <div id="milestone-2" class="milestone locked" title="Requires: Atmospheric Mixer & Pressurizer">
+      <h4>3. Cloud Seeder & Water Cycle Initiator</h4>
+      <p class="m-desc">Start precipitation and form liquid water bodies.</p>
+      <ul class="cost-list">
+        <li>Iron: <span class="cost-iron">80,000</span></li>
+        <li>Titanium: <span class="cost-titanium">15,000</span></li>
+        <li>Water/Ice: <span class="cost-water">5,000</span></li>
+        <li>Hydrogen: <span class="cost-hydrogen">5,000</span></li>
+      </ul>
+      <button class="milestone-btn" data-index="2" disabled>Purchase</button>
+    </div>
+
+    <div id="milestone-3" class="milestone locked" title="Requires: Cloud Seeder & Water Cycle Initiator">
+      <h4>4. Renewable Energy Grid</h4>
+      <p class="m-desc">Large scale sustainable power for long-term operations.</p>
+      <ul class="cost-list">
+        <li>Iron: <span class="cost-iron">200,000</span></li>
+        <li>Silicon: <span class="cost-silicon">50,000</span></li>
+        <li>Copper: <span class="cost-copper">30,000</span></li>
+      </ul>
+      <button class="milestone-btn" data-index="3" disabled>Purchase</button>
+    </div>
+
+    <div id="milestone-4" class="milestone locked" title="Requires: Renewable Energy Grid">
+      <h4>5. Biodiversity Introduction Dome</h4>
+      <p class="m-desc">Introduce and sustain plant life and ecosystems.</p>
+      <ul class="cost-list">
+        <li>Iron: <span class="cost-iron">500,000</span></li>
+        <li>Water/Ice: <span class="cost-water">100,000</span></li>
+        <li>Silicon: <span class="cost-silicon">120,000</span></li>
+        <li>Nitrogen: <span class="cost-nitrogen">20,000</span></li>
+      </ul>
+      <button class="milestone-btn" data-index="4" disabled>Purchase</button>
+    </div>
+
+    <div id="milestone-5" class="milestone locked" title="Requires: Biodiversity Introduction Dome">
+      <h4>6. Human Habitation Colony</h4>
+      <p class="m-desc">Enable long-term human presence and cities.</p>
+      <ul class="cost-list">
+        <li>Iron: <span class="cost-iron">2,000,000</span></li>
+        <li>Water/Ice: <span class="cost-water">500,000</span></li>
+        <li>Silicon: <span class="cost-silicon">400,000</span></li>
+        <li>Nitrogen: <span class="cost-nitrogen">200,000</span></li>
+      </ul>
+      <button class="milestone-btn" data-index="5" disabled>Purchase</button>
+    </div>
+
+  </div>
+
+  <button id="milestonesOpen" class="openbtn milestones" onclick="openMilestones()">★ Milestones</button>
+
+  <script src="main.js"></script>
+</body>
+</html>
